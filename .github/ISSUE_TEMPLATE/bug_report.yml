@@ -1,0 +1,88 @@
+name: Bug report
+description: Report a reproducible bug in ScreenAgent
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. **Do not paste API keys, tokens, passwords or private screen text.** For security vulnerabilities, use GitHub private vulnerability reporting instead of this form (see SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the actual behaviour and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ScreenAgent ...
+        2. Go to Command ...
+        3. Type ...
+        4. Press Enter ...
+        5. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: command-plan
+    attributes:
+      label: Command and enhanced plan
+      description: Paste the raw command and the "Enhanced plan (JSON)" if applicable. Redact personal or sensitive text.
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: ScreenAgent version or commit
+      placeholder: "1.0.0 or commit SHA"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How are you running ScreenAgent?
+      options:
+        - Built .exe (Release)
+        - dotnet run --project src/ScreenAgent.App
+        - Visual Studio / Rider
+        - Other (describe below)
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: LLM provider
+      options:
+        - Offline parser (no API key)
+        - OpenAI
+        - OpenRouter
+        - Groq
+        - Ollama (local)
+        - LM Studio (local)
+        - Custom endpoint
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and build
+      placeholder: "Windows 11 23H2 (22631.xxxx)"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Copy relevant lines from %APPDATA%\ScreenAgent\logs\YYYY-MM-DD.log or the Command tab log. Use dry-run if the command touches sensitive data.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I removed API keys, tokens and private screen contents from this report.
+          required: true
+        - label: I reproduced this on the latest main branch or release.
+          required: true

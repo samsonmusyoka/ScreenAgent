@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/samsonmusyoka/ScreenAgent/security/advisories/new
+    about: Report security issues privately. Do not include API keys, secrets or exploit details in public issues.
+  - name: Documentation and setup help
+    url: https://github.com/samsonmusyoka/ScreenAgent#troubleshooting
+    about: Check the README troubleshooting section for build, LLM, OCR, voice and hotkey issues.

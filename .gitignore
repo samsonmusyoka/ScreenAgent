@@ -1,0 +1,33 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+artifacts/
+TestResults/
+coverage/
+*.trx
+
+# IDE / user state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Local runtime data and secrets
+logs/
+*.log
+settings.local.json
+*.tmp
+.env
+
+# Agent/runtime working data
+.stepcode/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,367 @@
+<Window x:Class="ScreenAgent.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ScreenAgent — desktop AI agent" Height="780" Width="1160" MinHeight="620" MinWidth="960"
+        Background="{StaticResource WindowBg}" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Kill-switch banner -->
+        <Border DockPanel.Dock="Top" Background="#FEE4E2" BorderBrush="#F04438" BorderThickness="0,0,0,1" Padding="12,8"
+                Visibility="{Binding KillBannerVisibility}">
+            <DockPanel LastChildFill="True">
+                <Button DockPanel.Dock="Right" Content="Reset kill switch" Command="{Binding ResetKillCommand}" Margin="8,0,0,0" />
+                <TextBlock VerticalAlignment="Center" Foreground="#912018" FontWeight="SemiBold" TextWrapping="Wrap"
+                           Text="KILL SWITCH ACTIVE — automation is stopped, the current plan was aborted and pending scheduled jobs were cleared." />
+            </DockPanel>
+        </Border>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom" Background="#E9EDF3" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="10,5">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding CaptureStatus}" Margin="0,0,16,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding MicStatus}" Margin="0,0,16,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding ApiStatus}" Margin="0,0,16,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="{Binding DryRunBadge}" FontWeight="Bold" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource OkBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding DryRunBadge}" Value="DRY-RUN">
+                                    <Setter Property="Foreground" Value="{StaticResource WarnBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Grid.Column="4" Text="{Binding ActiveJobText}" Margin="20,0,10,0" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="5" Text="{Binding BusyText}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <Button Grid.Column="6" Content="Kill switch (Ctrl+Alt+Q)" Command="{Binding KillCommand}" Style="{StaticResource DangerButton}"
+                        Padding="10,2" Margin="0" MinHeight="24" />
+            </Grid>
+        </Border>
+
+        <TabControl Margin="8,8,8,6">
+            <!-- ==================== TAB 1: LIVE SCREEN ==================== -->
+            <TabItem Header="Live Screen">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="{Binding CaptureButtonText}" Command="{Binding ToggleCaptureCommand}" Style="{StaticResource AccentButton}" />
+                        <Button Content="{Binding AutoScrollButtonText}" Command="{Binding AutoScrollCommand}" />
+                        <TextBlock Text="{Binding AutoScrollStatus}" VerticalAlignment="Center" Margin="6,0,16,0" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Text="{Binding ThumbnailStatus}" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.15*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="#111827" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="3">
+                            <Grid>
+                                <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="4" />
+                                <TextBlock Text="No frame yet — turn on live capture." Foreground="#9CA3AF" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Thumbnail}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Column="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="2*" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="1.2*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="{Binding ActiveWindowText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Row="1" Text="{Binding LiveUrl}" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,6" />
+                            <TextBlock Grid.Row="2" Text="OCR text preview" Style="{StaticResource FieldLabel}" Margin="0,0,0,2" />
+                            <TextBox Grid.Row="3" Text="{Binding OcrText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="96" FontSize="11" />
+                            <TextBlock Grid.Row="4" Text="Interactive elements (UI Automation)" Style="{StaticResource FieldLabel}" Margin="0,8,0,2" />
+                            <ListView Grid.Row="5" ItemsSource="{Binding Elements}" FontSize="11">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Name" Width="235" DisplayMemberBinding="{Binding Name}" />
+                                        <GridViewColumn Header="Type" Width="95" DisplayMemberBinding="{Binding Type}" />
+                                        <GridViewColumn Header="Bounds (x,y w×h)" Width="150" DisplayMemberBinding="{Binding Bounds}" />
+                                        <GridViewColumn Header="Enabled" Width="60" DisplayMemberBinding="{Binding Enabled}" />
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                            <TextBlock Grid.Row="6" Text="Visible text (UI Automation + OCR)" Style="{StaticResource FieldLabel}" Margin="0,8,0,2" />
+                            <TextBox Grid.Row="7" Text="{Binding VisibleTextPreview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontSize="11" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- ==================== TAB 2: COMMAND ==================== -->
+            <TabItem Header="Command">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CommandBox" Grid.Column="0" Text="{Binding CommandText, UpdateSourceTrigger=PropertyChanged}" MinHeight="34"
+                                 FontSize="14" KeyDown="CommandBox_KeyDown" ToolTip="Type an instruction and press Enter. Shift+Enter inserts a new line." />
+                        <Button Grid.Column="1" Content="{Binding MicButtonText}" Command="{Binding MicCommand}" Margin="6,0,0,0" MinHeight="34" MinWidth="118" />
+                        <Button Grid.Column="2" Content="Send" Command="{Binding SendCommand}" Style="{StaticResource AccentButton}" Margin="6,0,0,0" MinHeight="34" MinWidth="80" />
+                    </Grid>
+                    <TextBlock Grid.Row="1" Text="{Binding PartialTranscript}" Visibility="{Binding HasPartialTranscript, Converter={StaticResource BoolToVis}}"
+                               Foreground="{StaticResource AccentBrush}" FontStyle="Italic" Margin="2,0,0,4" />
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="1.15*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="Raw command" Style="{StaticResource FieldLabel}" />
+                            <TextBox Grid.Row="1" Text="{Binding RawCommand, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="42" MaxHeight="80" VerticalScrollBarVisibility="Auto" />
+                            <TextBlock Grid.Row="2" Text="Enhanced plan (JSON)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Grid.Row="3" Text="{Binding PlanJson, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                     FontFamily="Consolas" FontSize="11" />
+                            <TextBlock Grid.Row="4" Text="Execution summary" Style="{StaticResource FieldLabel}" />
+                            <TextBox Grid.Row="5" Text="{Binding ExecutionSummary, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MinHeight="42" MaxHeight="90" VerticalScrollBarVisibility="Auto" />
+                            <TextBlock Grid.Row="6" Style="{StaticResource Hint}" Margin="0,8,0,0"
+                                       Text="Enter sends · Ctrl+Alt+Space voice · Ctrl+Alt+R read screen aloud · Ctrl+Alt+Q kill switch. The JSON plan is editable only in the file system; adjust Settings to change providers." />
+                        </Grid>
+
+                        <Grid Grid.Column="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="Execution log stream" Style="{StaticResource FieldLabel}" />
+                            <ListBox Grid.Row="1" ItemsSource="{Binding LogLines}" FontFamily="Consolas" FontSize="11"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Auto" VirtualizingStackPanel.IsVirtualizing="True" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- ==================== TAB 3: SCHEDULER ==================== -->
+            <TabItem Header="Scheduler">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <GroupBox Grid.Row="0" Header="Add a scheduled command">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,6"
+                                       Text="Enter a natural-language command and a delay in seconds. It is enhanced through the same pipeline as immediate commands and fires at the due time. Prefix the command with 'in 10 minutes', 'at 21:30' or 'every 30 minutes' to control timing yourself." />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" Text="{Binding ScheduleCommandText, UpdateSourceTrigger=PropertyChanged}" ToolTip="e.g. open youtube and search lofi beats" />
+                                <TextBlock Grid.Column="1" Text="Delay (s)" VerticalAlignment="Center" Margin="10,0,4,0" Foreground="{StaticResource MutedBrush}" />
+                                <TextBox Grid.Column="2" Text="{Binding ScheduleDelaySeconds, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="Add scheduled command" Style="{StaticResource AccentButton}" Click="AddScheduled_Click" />
+                                <Button Content="Cancel selected" Command="{Binding CancelJobCommand}" />
+                                <Button Content="Reschedule selected" Command="{Binding RescheduleJobCommand}" />
+                                <Button Content="Refresh" Command="{Binding RefreshJobsCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <TextBlock Grid.Row="1" Text="{Binding ScheduleStatus}" Foreground="{StaticResource MutedBrush}" Margin="2,0,0,6" TextWrapping="Wrap" />
+
+                    <ListView Grid.Row="2" ItemsSource="{Binding Jobs}" SelectedItem="{Binding SelectedJob, Mode=TwoWay}">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Command" Width="430" DisplayMemberBinding="{Binding Summary}" />
+                                <GridViewColumn Header="Due (local)" Width="155" DisplayMemberBinding="{Binding DueLocal}" />
+                                <GridViewColumn Header="Countdown" Width="150" DisplayMemberBinding="{Binding Countdown}" />
+                                <GridViewColumn Header="Repeat" Width="110" DisplayMemberBinding="{Binding Repeat}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+
+                    <TextBlock Grid.Row="3" Style="{StaticResource Hint}" Margin="0,8,0,0"
+                               Text="To change timing, select a job, set a new Delay (s) above and click Reschedule selected. Pending jobs persist in %APPDATA%\ScreenAgent\jobs.json. The kill switch aborts all pending jobs." />
+                </Grid>
+            </TabItem>
+
+            <!-- ==================== TAB 4: SETTINGS ==================== -->
+            <TabItem Header="Settings">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <GroupBox Header="LLM provider (OpenAI-compatible)">
+                                <StackPanel>
+                                    <TextBlock Text="Provider preset" Style="{StaticResource FieldLabel}" />
+                                    <ComboBox ItemsSource="{Binding Settings.ProviderPresets}" SelectedItem="{Binding Settings.ProviderPreset, Mode=TwoWay}"
+                                              SelectionChanged="ProviderPreset_SelectionChanged" />
+                                    <TextBlock Text="Base URL" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Settings.BaseUrl, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="OpenAI: https://api.openai.com/v1 · OpenRouter: https://openrouter.ai/api/v1 · Groq: https://api.groq.com/openai/v1 · Ollama: http://localhost:11434/v1" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Model" Style="{StaticResource FieldLabel}" />
+                                            <TextBox Text="{Binding Settings.Model, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Vision model (optional)" Style="{StaticResource FieldLabel}" />
+                                            <TextBox Text="{Binding Settings.VisionModel, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="Temperature (0–2)" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Settings.Temperature, UpdateSourceTrigger=PropertyChanged}" Width="90" HorizontalAlignment="Left" />
+                                    <TextBlock Text="API key (stored encrypted with Windows DPAPI)" Style="{StaticResource FieldLabel}" />
+                                    <PasswordBox x:Name="ApiKeyBox" MinHeight="30" ToolTip="Leave blank to keep the currently saved key." />
+                                    <TextBlock Text="{Binding Settings.ApiKeyStatus}" Style="{StaticResource Hint}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <Button Content="Save settings" Style="{StaticResource AccentButton}" Click="SaveSettings_Click" />
+                                        <Button Content="Test connection" Click="TestConnection_Click" />
+                                        <Button Content="Clear saved key" Click="ClearKey_Click" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Settings.TestResult}" TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}" Margin="0,2,0,6" />
+                                    <TextBlock Style="{StaticResource Hint}"
+                                               Text="No API key and a non-local Base URL means offline mode (deterministic parser, no network). A localhost Base URL needs no key (Ollama / LM Studio). Hotkeys that change take effect immediately after saving; if a hotkey is already taken by another app it is skipped and logged." />
+                                </StackPanel>
+                            </GroupBox>
+
+                            <GroupBox Header="Screen capture, OCR and agent loop">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Capture interval (seconds)" Style="{StaticResource FieldLabel}" />
+                                            <TextBox Text="{Binding Settings.CaptureIntervalSeconds, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Agent loop max steps (1–25)" Style="{StaticResource FieldLabel}" />
+                                            <TextBox Text="{Binding Settings.AgentLoopMaxSteps, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="OCR language (e.g. auto, en-US)" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Settings.OcrLanguage, UpdateSourceTrigger=PropertyChanged}" Width="160" HorizontalAlignment="Left" />
+                                    <CheckBox Content="Dry-run mode (log plans, execute nothing)" IsChecked="{Binding Settings.DryRun, Mode=TwoWay}" Margin="0,10,0,0" />
+                                    <CheckBox Content="Ask before running plans with side effects (adds to hard-coded gates)" IsChecked="{Binding Settings.RequireConfirmation, Mode=TwoWay}" />
+                                    <CheckBox Content="Start live capture when the app launches" IsChecked="{Binding Settings.StartCaptureOnLaunch, Mode=TwoWay}" />
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <GroupBox Header="Voice input and speech output">
+                                <StackPanel>
+                                    <TextBlock Text="Speech-to-text engine" Style="{StaticResource FieldLabel}" />
+                                    <ComboBox ItemsSource="{Binding Settings.SttEngines}" SelectedItem="{Binding Settings.SttEngine, Mode=TwoWay}" Width="160" HorizontalAlignment="Left" />
+                                    <TextBlock Text="Vosk model folder (leave blank to use %APPDATA%\ScreenAgent\models\vosk-model-small-en-us-0.15)" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Settings.VoskModelPath, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Text="TTS voice" Style="{StaticResource FieldLabel}" />
+                                    <ComboBox ItemsSource="{Binding Settings.TtsVoices}" SelectedItem="{Binding Settings.TtsVoice, Mode=TwoWay}" />
+                                    <TextBlock Text="TTS rate (-10 to 10)" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Settings.TtsRate, UpdateSourceTrigger=PropertyChanged}" Width="70" HorizontalAlignment="Left" />
+                                    <TextBlock Text="Voice / push-to-talk hotkey (press to start, press again to send)" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Settings.VoiceHotkey, UpdateSourceTrigger=PropertyChanged}" Width="180" HorizontalAlignment="Left" />
+                                    <TextBlock Text="Read screen aloud hotkey" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Settings.ReadAloudHotkey, UpdateSourceTrigger=PropertyChanged}" Width="180" HorizontalAlignment="Left" />
+                                    <TextBlock Style="{StaticResource Hint}"
+                                               Text="Text commands work without a microphone or Vosk model. If no microphone/model is present, voice degrades gracefully to text-only mode. Kill switch hotkey is fixed at Ctrl+Alt+Q and cannot be changed." />
+                                </StackPanel>
+                            </GroupBox>
+
+                            <GroupBox Header="Safety gates (hard-coded, non-bypassable)">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Settings.RateLimitsText}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,6" />
+                                    <TextBlock TextWrapping="Wrap" FontSize="12" Margin="0,0,0,6"
+                                               Text="Always confirmed, even if confirmations are disabled: confirm:true actions, system lock/sleep/shutdown/restart/logoff, execute_script, custom scripts, file delete, send_message, comment, share, follow/unfollow, and any action whose confirmation you deny." />
+                                    <TextBlock TextWrapping="Wrap" FontSize="12"
+                                               Text="Kill switch Ctrl+Alt+Q cancels the current plan and clears pending schedules. Dry-run never calls confirmation dialogs, never consumes rate budget and never touches input." />
+                                </StackPanel>
+                            </GroupBox>
+
+                            <GroupBox Header="Data locations">
+                                <StackPanel>
+                                    <TextBlock Text="Data folder" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding DataDirectory, Mode=OneWay}" IsReadOnly="True" />
+                                    <TextBlock Text="Current log file (rotates daily, max 10 MB/day)" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding LogFile, Mode=OneWay}" IsReadOnly="True" />
+                                    <TextBlock Text="API keys use Windows DPAPI (CurrentUser), are never logged, and are shown only masked. Screenshots default to Pictures\ScreenAgent." Style="{StaticResource Hint}" />
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
